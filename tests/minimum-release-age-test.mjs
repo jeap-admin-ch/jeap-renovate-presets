@@ -58,14 +58,14 @@ for (const packageName of [
   'ch.admin:lib',
   'ch.admin.other:lib',
   'ch.admin.bitcoin:lib',
-  'ch.admin.bazgx:lib',
+  'ch.admin.examplex:lib',
   'ch.admin.bit:lib',
   'ch.admin.bit.other:lib',
   'ch.admin.bit.jeap:jeap-spring-boot-parent',
   'ch.admin.bit.jeap.tools:tool',
-  'ch.admin.bazg:lib',
-  'ch.admin.bazg.wvs:common-api',
-  'ch.admin.bazg.wvs.nested:lib',
+  'ch.admin.sample:lib',
+  'ch.admin.example:common-api',
+  'ch.admin.example.nested:lib',
 ]) {
   for (const updateType of ['minor', 'major']) {
     assert.equal(await isPending(defaults, { ...upstream, packageName, updateType, releaseTimestamp: fresh }), false, `Internal Maven releases are not delayed (${packageName}, ${updateType})`);
@@ -78,7 +78,7 @@ for (const packageName of [
   'ch.admin-extra:lib',
   'ch.admin/other:lib',
   'other.ch.admin.bit:lib',
-  'org.example:ch.admin.bazg.wvs',
+  'org.example:ch.admin.example',
 ]) {
   assert.equal(await isPending(defaults, { ...upstream, packageName, releaseTimestamp: fresh }), true, `The exemption respects group ID boundaries (${packageName})`);
 }

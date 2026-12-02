@@ -216,7 +216,7 @@ write_spotless_reactor() {
     </plugin></plugins></pluginManagement></build>
   </project>
   <project xmlns="http://maven.apache.org/POM/4.0.0">
-    <groupId>example</groupId><artifactId>wvs-condition-service</artifactId>
+    <groupId>example</groupId><artifactId>example-condition-service</artifactId>
     <build><plugins><plugin>
       <groupId>com.diffplug.spotless</groupId><artifactId>spotless-maven-plugin</artifactId>
     </plugin></plugins></build>
@@ -243,7 +243,7 @@ write_mvn_stub
 write_maven_upgrade
 write_spotless_reactor
 run_post_upgrade
-assert_file_contains mvn.log '-B spotless:apply -pl example:wvs-condition-service,example:inherited-plugin'
+assert_file_contains mvn.log '-B spotless:apply -pl example:example-condition-service,example:inherited-plugin'
 assert_file_not_contains mvn.log 'example:parent'
 assert_file_not_contains mvn.log 'example:inactive-profile'
 assert_file_contains src/main/java/Example.java '// formatted'
