@@ -54,8 +54,32 @@ assert.equal(await isPending(defaults, { ...upstream, releaseTimestamp: fresh })
 assert.equal(await isPending(defaults, { ...upstream, updateType: 'major', releaseTimestamp: fresh }), true, 'Major updates are delayed too');
 assert.equal(await isPending(defaults, { ...upstream, releaseTimestamp: old }), false, 'Upstream release older than 3 days is proposed');
 assert.equal(await isPending(defaults, upstream), true, 'Maven keeps timestamp-required: a missing timestamp holds the update');
-assert.equal(await isPending(defaults, { ...upstream, packageName: 'ch.admin.bit.other:lib', releaseTimestamp: fresh }), true, 'Only jEAP is exempt, not every ch.admin dependency');
-assert.equal(await isPending(defaults, { ...upstream, packageName: 'ch.admin.bit.jeap:jeap-spring-boot-parent', releaseTimestamp: fresh }), false, 'jEAP dependencies are not delayed');
+for (const packageName of [
+  'ch.admin.bit:lib',
+  'ch.admin.bit.other:lib',
+  'ch.admin.bit.jeap:jeap-spring-boot-parent',
+  'ch.admin.bit.jeap.tools:tool',
+  'ch.admin.bazg:lib',
+  'ch.admin.bazg.wvs:common-api',
+  'ch.admin.bazg.wvs.nested:lib',
+]) {
+  for (const updateType of ['minor', 'major']) {
+    assert.equal(await isPending(defaults, { ...upstream, packageName, updateType, releaseTimestamp: fresh }), false, `Internal Maven releases are not delayed (${packageName}, ${updateType})`);
+    assert.equal(await isPending(defaults, { ...upstream, packageName, updateType }), false, `Internal Maven releases without timestamps are not held (${packageName}, ${updateType})`);
+  }
+}
+for (const packageName of [
+  'ch.admin.other:lib',
+  'ch.admin.bitcoin:lib',
+  'ch.admin.bazgx:lib',
+  'ch.admin.bit-extra:lib',
+  'ch.admin.bazg-extra:lib',
+  'other.ch.admin.bit:lib',
+  'org.example:ch.admin.bazg.wvs',
+]) {
+  assert.equal(await isPending(defaults, { ...upstream, packageName, releaseTimestamp: fresh }), true, `The exemption respects group ID boundaries (${packageName})`);
+}
+
 
 const proxied = { datasource: 'docker', packageName: 'repo.bit.admin.ch:8444/postgres', updateType: 'digest' };
 assert.equal(await isPending(defaults, proxied), false, 'Docker images without a timestamp (non-Docker Hub registries) are not held indefinitely');
@@ -96,4 +120,4 @@ const messageType = { datasource: 'maven', packageName: 'ch.admin.bit.example.me
 assert.equal(await isPending(withKafka, messageType), false, 'Message-type dependencies from the contract service are not held');
 assert.equal(await isPending(withKafka, { ...messageType, releaseTimestamp: fresh }), false, 'Message-type dependencies are not delayed');
 
-console.log('PASS: upstream updates delayed; jEAP, internal workflows and actions, vulnerability fixes, message types, untimestamped Docker images and digests, and timestamp-less update types are not held; npm left to config:best-practices');
+console.log('PASS: upstream updates delayed; internal BIT/BAZG Maven dependencies, internal workflows and actions, vulnerability fixes, message types, untimestamped Docker images and digests, and timestamp-less update types are not held; npm left to config:best-practices');

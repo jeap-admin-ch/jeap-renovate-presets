@@ -1,15 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Delay updates for upstream dependencies by 3 days to reduce exposure to supply chain attacks on newly published releases. jEAP Maven dependencies are maintained by the jEAP team and should be adopted without delay, so they are excluded, as are vulnerability fixes. Enables OSV vulnerability alerts so that vulnerability fixes are detected and proposed without delay.",
+  "description": "Delay updates for upstream dependencies by 3 days to reduce exposure to supply chain attacks on newly published releases. Internal Maven dependencies under ch.admin.bit and ch.admin.bazg are maintained in-house and should be adopted without delay, so they are excluded, as are vulnerability fixes. Enables OSV vulnerability alerts so that vulnerability fixes are detected and proposed without delay.",
   "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
-      "description": "Apply a 3-day cooldown to updates for upstream (non-jEAP) dependencies. npm is left to config:best-practices (security:minimumReleaseAgeNpm), which applies the same cooldown together with Renovate's maintained opt-outs.",
+      "description": "Apply a 3-day cooldown to updates for external upstream dependencies. npm is left to config:best-practices (security:minimumReleaseAgeNpm), which applies the same cooldown together with Renovate's maintained opt-outs.",
       "matchDatasources": [
         "!npm"
       ],
       "matchPackageNames": [
-        "!/^ch\\.admin\\.bit\\.jeap:/"
+        "!/^ch\\.admin\\.(?:bit|bazg)(?:\\.[^:]+)?:/"
       ],
       "minimumReleaseAge": "3 days"
     },
@@ -29,7 +29,7 @@
       "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
-      "description": "Internal reusable workflows and actions are maintained in-house and adopted without delay, like jEAP Maven dependencies.",
+      "description": "Internal reusable workflows and actions are maintained in-house and adopted without delay, like internal Maven dependencies.",
       "matchManagers": [
         "github-actions"
       ],
