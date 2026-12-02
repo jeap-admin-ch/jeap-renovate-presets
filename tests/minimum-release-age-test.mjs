@@ -55,6 +55,10 @@ assert.equal(await isPending(defaults, { ...upstream, updateType: 'major', relea
 assert.equal(await isPending(defaults, { ...upstream, releaseTimestamp: old }), false, 'Upstream release older than 3 days is proposed');
 assert.equal(await isPending(defaults, upstream), true, 'Maven keeps timestamp-required: a missing timestamp holds the update');
 for (const packageName of [
+  'ch.admin:lib',
+  'ch.admin.other:lib',
+  'ch.admin.bitcoin:lib',
+  'ch.admin.bazgx:lib',
   'ch.admin.bit:lib',
   'ch.admin.bit.other:lib',
   'ch.admin.bit.jeap:jeap-spring-boot-parent',
@@ -69,17 +73,15 @@ for (const packageName of [
   }
 }
 for (const packageName of [
-  'ch.admin.other:lib',
-  'ch.admin.bitcoin:lib',
-  'ch.admin.bazgx:lib',
-  'ch.admin.bit-extra:lib',
-  'ch.admin.bazg-extra:lib',
+  'ch.administrator:lib',
+  'ch.adminx:lib',
+  'ch.admin-extra:lib',
+  'ch.admin/other:lib',
   'other.ch.admin.bit:lib',
   'org.example:ch.admin.bazg.wvs',
 ]) {
   assert.equal(await isPending(defaults, { ...upstream, packageName, releaseTimestamp: fresh }), true, `The exemption respects group ID boundaries (${packageName})`);
 }
-
 
 const proxied = { datasource: 'docker', packageName: 'repo.bit.admin.ch:8444/postgres', updateType: 'digest' };
 assert.equal(await isPending(defaults, proxied), false, 'Docker images without a timestamp (non-Docker Hub registries) are not held indefinitely');
@@ -120,4 +122,4 @@ const messageType = { datasource: 'maven', packageName: 'ch.admin.bit.example.me
 assert.equal(await isPending(withKafka, messageType), false, 'Message-type dependencies from the contract service are not held');
 assert.equal(await isPending(withKafka, { ...messageType, releaseTimestamp: fresh }), false, 'Message-type dependencies are not delayed');
 
-console.log('PASS: upstream updates delayed; internal BIT/BAZG Maven dependencies, internal workflows and actions, vulnerability fixes, message types, untimestamped Docker images and digests, and timestamp-less update types are not held; npm left to config:best-practices');
+console.log('PASS: upstream updates delayed; internal ch.admin Maven dependencies, internal workflows and actions, vulnerability fixes, message types, untimestamped Docker images and digests, and timestamp-less update types are not held; npm left to config:best-practices');

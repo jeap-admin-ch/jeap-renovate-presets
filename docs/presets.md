@@ -14,7 +14,7 @@ The four default variants share the baseline defined by `default-no-version-bump
 
 - extends Renovate's `config:best-practices`;
 - ignores unstable Maven versions and Kafka message-type dependencies;
-- applies a 3-day cooldown to updates for upstream dependencies, excluding internal Maven dependencies under `ch.admin.bit` and `ch.admin.bazg` (including subgroups) and vulnerability fixes;
+- applies a 3-day cooldown to updates for upstream dependencies, excluding internal Maven dependencies under `ch.admin` (including subgroups) and vulnerability fixes;
 - requires Dependency Dashboard approval for Maven major updates, except jEAP major updates;
 - retains jEAP and non-jEAP labels from the fine-grained Maven rules;
 - groups updates from all managers and dependency types into one pull request; and
@@ -102,7 +102,7 @@ Requires Dependency Dashboard approval and adds `maven` and `major` labels for a
 
 Applies a 3-day cooldown to updates, delaying the pull request until the release has been available for that long. This reduces exposure to supply chain attacks where a compromised maintainer or account publishes a malicious release that is pulled soon after.
 
-The cooldown excludes internal Maven dependencies with group ID `ch.admin.bit` or `ch.admin.bazg`, including their dot-separated subgroups (for example, `ch.admin.bit.jeap` and `ch.admin.bazg.wvs`). They are maintained in-house and should be adopted without delay. Other groups, including similarly named groups such as `ch.admin.bitcoin` or `ch.admin.bazgx`, remain subject to the cooldown. This preset is included in all default variants. The exemption only removes the release-age restriction; version filters, grouping and major-update approval rules still apply.
+The cooldown excludes internal Maven dependencies with group ID `ch.admin`, including its dot-separated subgroups (for example, `ch.admin.bit.jeap` and `ch.admin.bazg.wvs`). They are maintained in-house and should be adopted without delay. Other groups, including similarly named groups such as `ch.administrator` or `ch.admin-extra`, remain subject to the cooldown. This preset is included in all default variants. The exemption only removes the release-age restriction; version filters, grouping and major-update approval rules still apply.
 
 Internal reusable workflows and actions referenced from GitHub Actions workflows are excluded for the same reason: they are maintained in-house and should be adopted without delay. The exemption matches the owning organisation only, so third-party actions remain subject to the cooldown.
 
