@@ -17,7 +17,7 @@ The four default variants share the baseline defined by `default-no-version-bump
 - applies a 3-day cooldown to updates for upstream dependencies, excluding internal Maven dependencies under `ch.admin` (including subgroups) and vulnerability fixes;
 - requires Dependency Dashboard approval for Maven major updates, except jEAP major updates;
 - retains jEAP and non-jEAP labels from the fine-grained Maven rules;
-- groups updates from all managers and dependency types into one pull request; and
+- groups updates from all managers and dependency types, including Python dependencies, into one pull request; and
 - limits both hourly and concurrent pull requests to one.
 
 The all-dependencies grouping rule is applied after the manager-specific rules. Its group name therefore wins: current defaults do not create separate routine, major, security, jEAP, plugin, or ecosystem pull requests. Earlier rules still supply labels and dashboard approval behavior.
@@ -164,6 +164,8 @@ Groups all GitHub Actions updates into one pull request and pins action referenc
 ### `group-all-into-one-pr`
 
 Extends `config:recommended`, groups every update type from every manager and dependency type into one pull request, and limits both hourly and concurrent pull requests to one. It is included in all four default variants. Use it independently only when the other default behavior is not required.
+
+Python dependencies are grouped by manager category. A separate rule is needed because some Python managers, such as `pip_requirements` (`requirements*.txt`), `pip_setup` (`setup.py`), and `pyenv` (`.python-version`), report dependencies without a dependency type, which the dependency-type rule does not match. Python updates are not eligible for automerge: in the automerge variants, a grouped pull request containing a Python update remains manual. The `post-upgrade` task neither bumps the project version nor adds changelog entries for Python updates.
 
 ## Related
 

@@ -7,6 +7,12 @@
       "groupSlug": "all",
       "matchManagers": ["*"],
       "matchDepTypes": ["*"]
+    },
+    {
+      "description": "Python managers such as pip_requirements (requirements.txt), pip_setup (setup.py), and pyenv (.python-version) report dependencies without a dependency type, which matchDepTypes does not match. Group all Python managers explicitly.",
+      "groupName": "All dependencies",
+      "groupSlug": "all",
+      "matchCategories": ["python"]
     }
   ],
   "vulnerabilityAlerts": {

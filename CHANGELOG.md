@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres
 to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-12-03
+
+### Fixed
+
+- `group-all-into-one-pr`, and therefore all four default presets, now groups Python dependencies into the all-dependencies pull request. `pip_requirements` (`requirements*.txt`), `pip_setup` (`setup.py`), and `pyenv` (`.python-version`) report dependencies without a dependency type, which the existing rule did not match, so each of these updates got its own pull request and, with `prConcurrentLimit: 1`, held back the grouped pull request. Python managers are now matched by category; grouping for other managers is unchanged. In the automerge variants, a grouped pull request containing a Python update remains manual.
+
 ## [0.11.0] - 2026-11-10
 
 ### Added
