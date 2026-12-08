@@ -42,9 +42,14 @@ const expand = async (config, overrides) => {
   const { extends: _, ...own } = config;
   return mergeChildConfig(result, own);
 };
-const pythonRule = (rule) => rule.matchCategories?.includes('python');
-assert.equal(preset.packageRules.filter(pythonRule).length, 1, 'Preset contains the Python grouping rule');
-const withoutPythonRule = { ...preset, packageRules: preset.packageRules.filter((rule) => !pythonRule(rule)) };
+// Reproduce the previous preset, including its Python-only workaround.
+const previousPreset = {
+  ...preset,
+  packageRules: [
+    { groupName: 'All dependencies', groupSlug: 'all', matchManagers: ['*'], matchDepTypes: ['*'] },
+    { groupName: 'All dependencies', groupSlug: 'all', matchCategories: ['python'] }
+  ]
+};
 
 const files = {
   'requirements.txt': 'requests==2.31.0\n',
@@ -73,7 +78,7 @@ try {
   GlobalConfig.set({ localDir: directory, cacheDir: directory });
 
   const defaults = await expand(await read('default-no-version-bump'), {});
-  const before = await expand(await read('default-no-version-bump'), { 'group-all-into-one-pr': withoutPythonRule });
+  const before = await expand(await read('default-no-version-bump'), { 'group-all-into-one-pr': previousPreset });
   const extract = async (manager) => {
     const config = getManagerConfig(mergeChildConfig(getConfig(), defaults), manager);
     const packageFiles = await getManagerPackageFiles({ ...config, fileList: getMatchingFiles(config, Object.keys(files)) }) ?? [];
@@ -99,7 +104,7 @@ try {
   };
 
   const [mavenDep] = await extract('maven');
-  for (const updateType of ['minor', 'major']) {
+  for (const updateType of ['patch', 'minor', 'major']) {
     const maven = await resolveUpdate(defaults, 'maven', mavenDep, updateType);
     assert.equal(maven.groupName, 'All dependencies', `Maven ${updateType} updates are grouped`);
     for (const manager of pythonManagers) {
@@ -110,19 +115,21 @@ try {
     }
     for (const manager of otherManagers) {
       for (const dep of await extract(manager)) {
-        assert.deepEqual(await resolveUpdate(defaults, manager, dep, updateType), await resolveUpdate(before, manager, dep, updateType),
-          `Python rule leaves ${manager} ${updateType} update ${dep.depName} unchanged`);
+        assert.deepEqual(await resolveUpdate(defaults, manager, dep, updateType), maven,
+          `${manager} ${updateType} update ${dep.depName} joins the Maven branch`);
       }
     }
   }
 
-  // Reproduce the original issue: without the Python rule, requirements.txt dependencies have no depType and are
-  // not matched by matchDepTypes, so each one gets its own pull request.
-  const [requirement] = (await extract('pip_requirements')).filter((dep) => dep.packageFile === 'requirements.txt');
-  assert.equal(requirement.depType, undefined, 'pip_requirements reports no depType');
-  assert.equal((await resolveUpdate(before, 'pip_requirements', requirement, 'minor')).groupName, null, 'Reproduce the ungrouped requirements.txt update');
+  // JEAP-8008: Maven Wrapper has no depType and escaped the former grouping rule.
+  const [wrapper] = await extract('maven-wrapper');
+  assert.equal(wrapper.depType, undefined, 'maven-wrapper reports no depType');
+  assert.equal((await resolveUpdate(before, 'maven-wrapper', wrapper, 'patch')).groupName, null,
+    'Reproduce the separate Maven Wrapper branch with the previous preset');
+  assert.notEqual((await resolveUpdate(before, 'maven-wrapper', wrapper, 'patch')).branchName,
+    (await resolveUpdate(defaults, 'maven', mavenDep, 'patch')).branchName);
 
-  console.log('PASS: Python dependencies join the all-dependencies branch; other managers are unaffected by the Python rule; ungrouped requirements.txt updates reproduced without it');
+  console.log('PASS: Updates with and without depType share the all-dependencies branch; previous Maven Wrapper grouping failure reproduced');
 } finally {
   await rm(directory, { recursive: true, force: true });
 }

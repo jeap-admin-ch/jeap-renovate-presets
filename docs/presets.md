@@ -165,7 +165,7 @@ Groups all GitHub Actions updates into one pull request and pins action referenc
 
 Extends `config:recommended`, groups every update type from every manager and dependency type into one pull request, and limits both hourly and concurrent pull requests to one. It is included in all four default variants. Use it independently only when the other default behavior is not required.
 
-Python dependencies are grouped by manager category. A separate rule is needed because some Python managers, such as `pip_requirements` (`requirements*.txt`), `pip_setup` (`setup.py`), and `pyenv` (`.python-version`), report dependencies without a dependency type, which the dependency-type rule does not match. Python updates are not eligible for automerge: in the automerge variants, a grouped pull request containing a Python update remains manual. The `post-upgrade` task neither bumps the project version nor adds changelog entries for Python updates.
+Grouping matches every manager without requiring a dependency type. This includes Maven Wrapper and Python dependencies that report no `depType`, so separate wrapper updates cannot occupy the single PR slot and block the grouped updates. Python updates are not eligible for automerge: in the automerge variants, a grouped pull request containing a Python update remains manual. The `post-upgrade` task neither bumps the project version nor adds changelog entries for Python updates.
 
 ## Related
 
